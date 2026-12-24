@@ -34,10 +34,16 @@
   <div class="fields">
     <div>
       <label for="from">Fra</label>
-      <input id="from" maxlength="60" placeholder="Skriv afgangsstation" autocorrect="off" spellcheck="false">
+      <div class="station-field">
+        <input id="from" maxlength="60" placeholder="Skriv afgangsstation" autocorrect="off" spellcheck="false">
+        <button type="button" class="clear-station" id="clear-from" aria-label="Ryd afgangsstation" aria-controls="from"><span aria-hidden="true">×</span></button>
+      </div>
       <div id="fromList" class="suggest" aria-live="polite"></div>
       <label for="to">Til</label>
-      <input id="to" maxlength="60" placeholder="Skriv ankomststation" autocorrect="off" spellcheck="false">
+      <div class="station-field">
+        <input id="to" maxlength="60" placeholder="Skriv ankomststation" autocorrect="off" spellcheck="false">
+        <button type="button" class="clear-station" id="clear-to" aria-label="Ryd ankomststation" aria-controls="to"><span aria-hidden="true">×</span></button>
+      </div>
       <div id="toList" class="suggest" aria-live="polite"></div>
     </div>
     <button type="button" id="swap" aria-label="Byt stationer">⇅</button>
@@ -242,7 +248,36 @@ function suggest(i){
   finally{clearTimeout(timeout)}
  },330);
 }
-names.forEach((name,i)=>{choose(i,selected[i]);el(name).oninput=()=>suggest(i)});
+names.forEach((name,i)=>{
+ const input=el(name),clear=el('clear-'+name);
+ choose(i,selected[i]);
+ input.oninput=()=>suggest(i);
+
+ // Første tryk placerer markøren til sidst. Næste tryk kan flytte den frit.
+ let firstTap=false;
+ function moveToEnd(){
+  if(document.activeElement!==input)return;
+  const end=input.value.length;
+  input.setSelectionRange(end,end);
+  input.scrollLeft=input.scrollWidth;
+ }
+ input.addEventListener('pointerdown',()=>{firstTap=document.activeElement!==input});
+ input.addEventListener('focus',()=>{
+  moveToEnd();
+  requestAnimationFrame(moveToEnd);
+ });
+ input.addEventListener('click',()=>{
+  if(firstTap)moveToEnd();
+  firstTap=false;
+ });
+ clear.addEventListener('mousedown',e=>e.preventDefault());
+ clear.onclick=()=>{
+  ++submission;
+  choose(i,null);
+  el('message').textContent=i?'Vælg en ny ankomststation.':'Vælg en ny afgangsstation.';
+  input.focus();
+ };
+});
 el('swap').onclick=()=>{
  const values=names.map(n=>el(n).value),previous=[...selected];
  names.forEach((n,i)=>{choose(i,previous[1-i]);if(!selected[i]){el(n).value=values[1-i];suggest(i)}});

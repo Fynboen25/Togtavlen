@@ -394,3 +394,37 @@ mark { max-width:36%; }
 [data-mode=dark] .live { background:var(--highlight); color:var(--accent); }
 [data-mode=dark] #notice.ok::before { background:#69dab5; }
 #windowLabel { text-align:center; font-size:clamp(12px,3.55vw,15px); }
+
+/* Ryd ét stationsfelt ad gangen. */
+.station-field {
+  position: relative;
+}
+.station-field input {
+  padding-right: 44px;
+}
+.clear-station {
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: transparent;
+  color: var(--surface);
+}
+.clear-station span {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--muted);
+  font: 600 17px/20px Arial, sans-serif;
+}
+.clear-station:active span {
+  background: var(--accent);
+}
+.station-field input:placeholder-shown + .clear-station {
+  display: none;
+}
