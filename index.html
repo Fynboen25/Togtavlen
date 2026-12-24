@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="da">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="togtavlen" content="app">
 <meta name="theme-color" content="#10263e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Togtavlen">
@@ -9,12 +10,29 @@
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <title>Togtavlen · Slagelse til Odense</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#10263e;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#10263e;color:white;padding:calc(18px + env(safe-area-inset-top)) 0 34px}main,section{width:min(92%,660px);margin:auto}nav,aside,article,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}nav{font-weight:bold}img{width:34px;vertical-align:middle}time{letter-spacing:1px}h1{font-size:clamp(26px,7vw,39px);letter-spacing:-1px;margin:20px 0 6px}h1 span{color:#97f4ca}#date{color:#c6d9ea;font-size:14px}main{margin-top:-15px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}aside,article{background:white;border-radius:15px;padding:14px;border:1px solid #dfe7ef;margin-bottom:9px}aside{font-size:13px;box-shadow:0 4px 16px #1734510c}button{background:#103952;color:white;border:0;border-radius:11px;padding:0 12px;height:44px;font:inherit;font-weight:bold}#notice{display:block;margin-bottom:4px}#notice:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#df9820;margin-right:7px}#notice.ok:before{background:#09825d}#count,p,small{color:#516579}h2{font-size:18px;margin:23px 0 12px}article:first-child{border-color:#75c6ac;box-shadow:inset 4px 0 #139975}strong{font-size:27px;letter-spacing:-.7px}small{display:block;font-size:13px;margin-top:4px}article div:nth-child(2){flex:1;padding-left:5%}mark{padding:6px 9px;border-radius:8px;font-size:13px;font-weight:bold;color:#425b72;background:#eef3f8}.late,#warning{color:#944007;background:#fff0d6}.cancel{color:#a62339;background:#ffe5e9}.live{color:#036146;background:#dcf7ed}.old{opacity:.55}p{font-size:13px;line-height:1.55}a{color:#0a536c;font-weight:600;text-decoration:none;padding:10px 0}footer{font-size:14px;border-top:1px solid #cfdae2}#warning:not(:empty){border-radius:10px;padding:12px}@media(max-width:355px){article,aside{padding:12px 9px}article div:nth-child(2){padding:0}strong{font-size:23px}mark{font-size:12px}}
-</style>
-<header><section><nav><div><img src="icon.png" alt=""> Togtavlen</div><time id="clock"></time></nav>
-<h1>Slagelse <span>→</span> Odense</h1><div id="date"></div></section></header>
-<main><aside><div><b id="notice" role="status">Henter afgange…</b><span id="count"></span></div><button id="refresh">↻ Opdater</button></aside>
+<link rel="stylesheet" id="theme" href="./style.css">
+<header>
+  <section>
+    <nav>
+      <div class="brand"><img src="icon.png" alt="">Togtavlen</div>
+      <div class="when"><span id="date"></span><time id="clock"></time></div>
+    </nav>
+    <h1>Slagelse <span>→</span> Odense</h1>
+    <svg class="bridge" viewBox="0 0 400 74" aria-hidden="true" preserveAspectRatio="none">
+      <circle cx="328" cy="33" r="13" class="sun"/>
+      <path class="coast" d="M0 49L32 44 66 48 110 46 176 53 239 54 310 47 352 49 390 42 400 43V74H0Z"/>
+      <path class="water" d="M0 56H400V74H0Z"/>
+      <path class="reflection" d="M19 62h50m-27 5h35m25-6h15m50 3h43m-12 5h36m60-9h54m-31 5h27m-20 4h13"/>
+      <g class="cables">
+        <path d="M0 47 Q68 46 119 7 Q200 77 281 7 Q332 46 400 47 M0 50H400"/>
+        <path d="M32 43V50M48 40V50M64 36V50M80 30V50M96 22V50M108 15V50M132 17V50M144 25V50M156 32V50M168 37V50M180 40V50M192 42V50M204 42V50M216 41V50M228 38V50M240 34V50M252 28V50M264 20V50M292 15V50M304 22V50M316 28V50M328 33V50M340 37V50M352 40V50M368 44V50"/>
+      </g>
+      <path class="piers" d="M0 51H400M27 51V56M68 51V56M116 59L118 5H120L122 59M278 59L280 5H282L284 59M332 51V56M373 51V56"/>
+      <path class="deck" d="M0 49H400"/>
+    </svg>
+  </section>
+</header>
+<main><aside><div><b id="notice" role="status">Henter afgange…</b><span id="count"></span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 6"/></svg>Opdater</button></aside>
 <p id="warning" role="alert"></p>
 <h2>Direkte afgange</h2><div id="board"></div>
 <noscript>Slå JavaScript til for at se afgangene.</noscript>
@@ -22,9 +40,80 @@
 <footer><a id="source" href="https://www.rejseplan.dk/bin/stboard.exe/mn?L=vs_rp4&amp;input=8600605&amp;dirInput=8600512&amp;boardType=dep&amp;start=yes&amp;selectDate=today&amp;maxJourneys=6&amp;productsFilter=1111000000000000" target="_blank" rel="noopener">Rejseplanen ↗</a><a href="https://www.dsb.dk/trafikinformation/" target="_blank" rel="noopener">DSB Trafikinfo ↗</a></footer></main>
 <script>
 'use strict';
+// Bevar rulning og almindelige tryk, men undgå zoom på berøringsskærme.
+const activeTouch={passive:false,capture:true};
+for(const name of ['gesturestart','gesturechange','gestureend']){
+ document.addEventListener(name,e=>e.preventDefault(),activeTouch);
+}
+for(const name of ['touchstart','touchmove']){
+ document.addEventListener(name,e=>{if(e.touches.length>1)e.preventDefault()},activeTouch);
+}
+document.addEventListener('dblclick',e=>e.preventDefault(),activeTouch);
+window.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+
+// Sammenlign HTML før afgangene og uret bliver tegnet. Ingen manuel versionskode.
+function markup(doc){
+ const copy=doc.documentElement.cloneNode(true);
+ copy.querySelectorAll('noscript').forEach(n=>n.remove());
+ return copy.querySelector('head').innerHTML.trim()+'\n'+copy.querySelector('body').innerHTML.trim();
+}
+const initialMarkup=markup(document);
+// Skift først stilarket, når den nye fil er hentet. Behold det gamle ved fejl.
+let loadingTheme=false;
+function refreshTheme(){
+ if(loadingTheme)return;
+ loadingTheme=true;
+ const current=document.getElementById('theme');
+ const replacement=current.cloneNode(false);
+ replacement.removeAttribute('id');
+ replacement.href='./style.css?update='+Date.now();
+ const timeout=setTimeout(discard,15000);
+ function discard(){
+  clearTimeout(timeout);
+  replacement.onload=null;
+  replacement.remove();
+  loadingTheme=false;
+ }
+ replacement.onerror=discard;
+ replacement.onload=()=>{
+  clearTimeout(timeout);
+  current.remove();
+  replacement.id='theme';
+  loadingTheme=false;
+ };
+ current.after(replacement);
+}
+let checking=false;
+async function checkVersion(){
+ if(checking||document.hidden||!/^https?:$/.test(location.protocol))return;
+ checking=true;
+ refreshTheme();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const url=new URL('./index.html',location.href);
+  url.searchParams.set('update',Date.now());
+  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+  if(!response.ok||!response.headers.get('content-type')?.includes('text/html'))return;
+  const html=await response.text();
+  if(!html.includes('</html>'))return;
+  const fresh=new DOMParser().parseFromString(html,'text/html');
+  if(!fresh.querySelector('meta[name="togtavlen"]')||markup(fresh)===initialMarkup)return;
+  // Undgå en løkke, hvis browseren ændrer HTML under indlæsningen.
+  const prev=Number(new URL(location.href).searchParams.get('update'));
+  if(Date.now()-prev<30000)return;
+  location.replace(url.href);
+ }catch{/* Behold den åbne tavle ved forbindelsesfejl. */}
+ finally{clearTimeout(timeout);checking=false}
+}
+checkVersion();
+setInterval(checkVersion,60000);
+document.addEventListener('visibilitychange',checkVersion);
+window.addEventListener('pageshow',e=>{if(e.persisted)checkVersion()});
+window.addEventListener('online',checkVersion);
+
 const el=id=>document.getElementById(id),board=el('board'),notice=el('notice'),button=el('refresh');
 const format=opts=>new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',...opts});
-const day=format({weekday:'long',day:'numeric',month:'long'}),clock=format({hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const day=format({day:'numeric',month:'short',year:'numeric'}),clock=format({hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const stamp=()=>clock.format(new Date()).replaceAll('.',':');
 const txt=n=>n?.textContent.replace(/\s+/g,' ').trim()||'';
 const hm=s=>s.match(/\b\d{1,2}:\d{2}\b/)?.[0];
@@ -69,7 +158,7 @@ async function update(){
  const res=await fetch(el('source').href,{cache:'no-store',credentials:'omit',signal:controller.signal});
  if(!res.ok)throw Error('http');
  const data=new TextDecoder(/utf-8/i.test(res.headers.get('content-type'))?'utf-8':'windows-1252').decode(await res.arrayBuffer());
- render(parse(data));last=stamp();notice.textContent='Hentet kl. '+last;notice.className='ok';board.className='';el('warning').textContent='';
+ render(parse(data));last=stamp();notice.textContent='Opdateret kl. '+last;notice.className='ok';board.className='';el('warning').textContent='';
  }catch(e){
  notice.textContent=last?'Ældre data fra '+last:'Ingen aktuelle tider';notice.className='';board.className='old';
  el('warning').textContent=(e.message==='empty'?'Ingen afgange fundet. ':'Kunne ikke hente friske tider. ')+(last?'Tavlen viser gamle tider. ':'')+'Tjek Rejseplanen nedenfor.';
@@ -81,7 +170,7 @@ function tick(){
  if(Date.now()>=next&&!document.hidden){update();return}
  el('count').textContent='Næste opslag om '+Math.max(0,Math.ceil((next-Date.now())/1000))+' sek.';
 }
-button.onclick=update;document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+button.onclick=()=>{checkVersion();update()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 window.addEventListener('online',update);window.addEventListener('pageshow',e=>{if(e.persisted)update()});
 tick();setInterval(tick,1000);
 </script></html>
