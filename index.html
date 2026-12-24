@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="da">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10263e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Togtavlen">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Togtavlen · Slagelse til Odense</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f6;color:#10263e;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}header{background:#10263e;color:white;padding:calc(18px + env(safe-area-inset-top)) 0 34px}main,section{width:min(92%,660px);margin:auto}nav,aside,article,footer{display:flex;align-items:center;justify-content:space-between;gap:6px}nav{font-weight:bold}img{width:34px;vertical-align:middle}time{letter-spacing:1px}h1{font-size:clamp(26px,7vw,39px);letter-spacing:-1px;margin:20px 0 6px}h1 span{color:#97f4ca}#date{color:#c6d9ea;font-size:14px}main{margin-top:-15px;padding-bottom:calc(22px + env(safe-area-inset-bottom))}aside,article{background:white;border-radius:15px;padding:14px;border:1px solid #dfe7ef;margin-bottom:9px}aside{font-size:13px;box-shadow:0 4px 16px #1734510c}button{background:#103952;color:white;border:0;border-radius:11px;padding:0 12px;height:44px;font:inherit;font-weight:bold}#notice{display:block;margin-bottom:4px}#notice:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#df9820;margin-right:7px}#notice.ok:before{background:#09825d}#count,p,small{color:#516579}h2{font-size:18px;margin:23px 0 12px}article:first-child{border-color:#75c6ac;box-shadow:inset 4px 0 #139975}strong{font-size:27px;letter-spacing:-.7px}small{display:block;font-size:13px;margin-top:4px}article div:nth-child(2){flex:1;padding-left:5%}mark{padding:6px 9px;border-radius:8px;font-size:13px;font-weight:bold;color:#425b72;background:#eef3f8}.late,#warning{color:#944007;background:#fff0d6}.cancel{color:#a62339;background:#ffe5e9}.live{color:#036146;background:#dcf7ed}.old{opacity:.55}p{font-size:13px;line-height:1.55}a{color:#0a536c;font-weight:600;text-decoration:none;padding:10px 0}footer{font-size:14px;border-top:1px solid #cfdae2}#warning:not(:empty){border-radius:10px;padding:12px}@media(max-width:355px){article,aside{padding:12px 9px}article div:nth-child(2){padding:0}strong{font-size:23px}mark{font-size:12px}}
+</style>
+<header><section><nav><div><img src="icon.png" alt=""> Togtavlen</div><time id="clock"></time></nav>
+<h1>Slagelse <span>→</span> Odense</h1><div id="date"></div></section></header>
+<main><aside><div><b id="notice" role="status">Henter afgange…</b><span id="count"></span></div><button id="refresh">↻ Opdater</button></aside>
+<p id="warning" role="alert"></p>
+<h2>Direkte afgange</h2><div id="board"></div>
+<noscript>Slå JavaScript til for at se afgangene.</noscript>
+<p>Tiderne gælder afgang fra Slagelse. “Planlagt” betyder, at der ikke er vist en ny tid. Tjek altid spor og ændringer på stationen.</p>
+<footer><a id="source" href="https://www.rejseplan.dk/bin/stboard.exe/mn?L=vs_rp4&amp;input=8600605&amp;dirInput=8600512&amp;boardType=dep&amp;start=yes&amp;selectDate=today&amp;maxJourneys=6&amp;productsFilter=1111000000000000" target="_blank" rel="noopener">Rejseplanen ↗</a><a href="https://www.dsb.dk/trafikinformation/" target="_blank" rel="noopener">DSB Trafikinfo ↗</a></footer></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),board=el('board'),notice=el('notice'),button=el('refresh');
+const format=opts=>new Intl.DateTimeFormat('da-DK',{timeZone:'Europe/Copenhagen',...opts});
+const day=format({weekday:'long',day:'numeric',month:'long'}),clock=format({hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+const stamp=()=>clock.format(new Date()).replaceAll('.',':');
+const txt=n=>n?.textContent.replace(/\s+/g,' ').trim()||'';
+const hm=s=>s.match(/\b\d{1,2}:\d{2}\b/)?.[0];
+function diff(a,b){const minutes=s=>Number(s.split(':')[0])*60+Number(s.split(':')[1]);return (minutes(a)-minutes(b)+2160)%1440-720}
+function parse(html){
+ const doc=new DOMParser().parseFromString(html,'text/html');
+ const title=txt(doc.querySelector('#sqResultsTitle'));
+ if(!/Slagelse/i.test(title))throw Error('station');
+ const start=hm(title);
+ if(start&&Math.abs(diff(start,stamp()))>4)throw Error('stale');
+ const rows=[...doc.querySelectorAll('td.sqFirst')].map(cell=>{
+ const tr=cell.closest('tr'),plan=hm(txt(cell)),info=txt(tr.cells[1]),eta=hm(info);
+ const train=txt(tr.querySelector('.sqProd')),track=txt(tr.querySelector('.nowrap')).match(/spor\s*([0-9]+[a-z]?)/i)?.[1];
+ if(!plan||!train)throw Error('format');
+ const cancelled=/aflyst|udgår|cancelled/i.test(info+' '+txt(tr.cells[4])+' '+train);
+ return {plan,eta,train,track,cancelled,info};
+ });
+ if(!rows.length)throw Error('empty');
+ return rows;
+}
+function add(parent,tag,value,cls=''){let n=document.createElement(tag);n.textContent=value;n.className=cls;parent.append(n);return n}
+function render(rows){
+ board.replaceChildren();
+ for(const r of rows){
+ const article=add(board,'article',''),a=add(article,'div',''),b=add(article,'div','');
+ const delta=r.eta?diff(r.eta,r.plan):0;
+ add(a,'strong',r.cancelled?r.plan:r.eta||r.plan);add(a,'small',delta&&!r.cancelled?'Plan '+r.plan:'Afgang');
+ add(b,'b',r.train);add(b,'small','Spor '+(r.track||'–'));
+ if(r.cancelled)add(article,'mark','Aflyst','cancel');
+ else if(delta)add(article,'mark',(delta>0?'+':'')+delta+' min','late');
+ else if(r.eta)add(article,'mark','Til tiden','live');
+ else add(article,'mark',r.info||'Planlagt',r.info?'late':'');
+ }
+}
+let next=0,last='',busy=false;
+async function update(){
+ if(busy)return;
+ busy=true;button.disabled=true;next=Date.now()+60000;
+ el('count').textContent='Henter fra Rejseplanen…';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
+ try{
+ const res=await fetch(el('source').href,{cache:'no-store',credentials:'omit',signal:controller.signal});
+ if(!res.ok)throw Error('http');
+ const data=new TextDecoder(/utf-8/i.test(res.headers.get('content-type'))?'utf-8':'windows-1252').decode(await res.arrayBuffer());
+ render(parse(data));last=stamp();notice.textContent='Hentet kl. '+last;notice.className='ok';board.className='';el('warning').textContent='';
+ }catch(e){
+ notice.textContent=last?'Ældre data fra '+last:'Ingen aktuelle tider';notice.className='';board.className='old';
+ el('warning').textContent=(e.message==='empty'?'Ingen afgange fundet. ':'Kunne ikke hente friske tider. ')+(last?'Tavlen viser gamle tider. ':'')+'Tjek Rejseplanen nedenfor.';
+ }finally{clearTimeout(timer);busy=false;button.disabled=false;tick()}
+}
+function tick(){
+ el('clock').textContent=stamp();el('date').textContent=day.format(new Date());
+ if(busy)return;
+ if(Date.now()>=next&&!document.hidden){update();return}
+ el('count').textContent='Næste opslag om '+Math.max(0,Math.ceil((next-Date.now())/1000))+' sek.';
+}
+button.onclick=update;document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+window.addEventListener('online',update);window.addEventListener('pageshow',e=>{if(e.persisted)update()});
+tick();setInterval(tick,1000);
+</script></html>
