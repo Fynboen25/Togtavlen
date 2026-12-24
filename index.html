@@ -17,27 +17,57 @@
       <div class="brand"><img src="icon.png" alt="">Togtavlen</div>
       <div class="when"><span id="date"></span><time id="clock"></time></div>
     </nav>
-    <h1>Slagelse <span>→</span> Odense</h1>
-    <svg class="bridge" viewBox="0 0 400 74" aria-hidden="true" preserveAspectRatio="none">
-      <circle cx="328" cy="33" r="13" class="sun"/>
-      <path class="coast" d="M0 49L32 44 66 48 110 46 176 53 239 54 310 47 352 49 390 42 400 43V74H0Z"/>
-      <path class="water" d="M0 56H400V74H0Z"/>
-      <path class="reflection" d="M19 62h50m-27 5h35m25-6h15m50 3h43m-12 5h36m60-9h54m-31 5h27m-20 4h13"/>
-      <g class="cables">
-        <path d="M0 47 Q68 46 119 7 Q200 77 281 7 Q332 46 400 47 M0 50H400"/>
-        <path d="M32 43V50M48 40V50M64 36V50M80 30V50M96 22V50M108 15V50M132 17V50M144 25V50M156 32V50M168 37V50M180 40V50M192 42V50M204 42V50M216 41V50M228 38V50M240 34V50M252 28V50M264 20V50M292 15V50M304 22V50M316 28V50M328 33V50M340 37V50M352 40V50M368 44V50"/>
-      </g>
-      <path class="piers" d="M0 51H400M27 51V56M68 51V56M116 59L118 5H120L122 59M278 59L280 5H282L284 59M332 51V56M373 51V56"/>
-      <path class="deck" d="M0 49H400"/>
-    </svg>
+    <h1 id="heading">Slagelse <span>→</span> Odense</h1>
   </section>
 </header>
-<main><aside><div><b id="notice" role="status">Henter afgange…</b><span id="count"></span></div><button id="refresh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6h-6M20 11a8 8 0 1 0-2 6"/></svg>Opdater</button></aside>
+<main>
+<div id="settings" class="panel" hidden>
+  <h2>Udseende</h2>
+  <div class="switch" aria-label="Tema" role="group">
+    <button data-mode="light">Lyst</button><button data-mode="dark">Mørkt</button><button data-mode="auto">Automatisk</button>
+  </div>
+  <p id="choice"></p>
+  <h2>Opdateringer</h2>
+  <p>Tavlen opdateres hvert minut, mens du har den åben. Tema og senest valgte rute gemmes på denne enhed.</p>
+</div>
+<form id="search" class="panel" hidden autocomplete="off">
+  <div class="fields">
+    <div>
+      <label for="from">Fra</label>
+      <input id="from" maxlength="60" placeholder="Skriv afgangsstation" autocorrect="off" spellcheck="false">
+      <div id="fromList" class="suggest" aria-live="polite"></div>
+      <label for="to">Til</label>
+      <input id="to" maxlength="60" placeholder="Skriv ankomststation" autocorrect="off" spellcheck="false">
+      <div id="toList" class="suggest" aria-live="polite"></div>
+    </div>
+    <button type="button" id="swap" aria-label="Byt stationer">⇅</button>
+  </div>
+  <p id="message" role="status">Vælg to stationer for at se direkte tog.</p>
+  <button id="submit">Vis afgange</button>
+</form>
+<div id="travel">
+<aside><div><b id="notice" role="status">Henter afgange…</b><span id="count"></span></div><button id="refresh">Opdater</button></aside>
+<div id="period" class="switch">
+  <button id="upcoming" aria-pressed="true">Kommende</button>
+  <button id="earlier" aria-pressed="false">Tidligere afgange</button>
+</div>
+<div id="range" hidden>
+  <button id="older" aria-label="Tre timer tidligere">‹</button>
+  <b id="windowLabel"></b>
+  <button id="newer" aria-label="Tre timer senere">›</button>
+</div>
 <p id="warning" role="alert"></p>
-<h2>Direkte afgange</h2><div id="board"></div>
+<h2 id="boardTitle">Direkte afgange</h2><div id="board"></div>
+<p id="help"></p>
+<footer><a id="source" target="_blank" rel="noopener">Rejseplanen ↗</a><a href="https://www.dsb.dk/trafikinformation/" target="_blank" rel="noopener">DSB Trafikinfo ↗</a></footer>
+</div>
 <noscript>Slå JavaScript til for at se afgangene.</noscript>
-<p>Tiderne gælder afgang fra Slagelse. “Planlagt” betyder, at der ikke er vist en ny tid. Tjek altid spor og ændringer på stationen.</p>
-<footer><a id="source" href="https://www.rejseplan.dk/bin/stboard.exe/mn?L=vs_rp4&amp;input=8600605&amp;dirInput=8600512&amp;boardType=dep&amp;start=yes&amp;selectDate=today&amp;maxJourneys=6&amp;productsFilter=1111000000000000" target="_blank" rel="noopener">Rejseplanen ↗</a><a href="https://www.dsb.dk/trafikinformation/" target="_blank" rel="noopener">DSB Trafikinfo ↗</a></footer></main>
+</main>
+<nav id="tabs" aria-label="Faner">
+ <button data-page="fixed" aria-label="Slagelse til Odense"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M8 15h1m6 0h1M8 18l-3 3m11-3 3 3"/></svg>Slag. → Od.</button>
+ <button data-page="custom"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="18" cy="6" r="3"/><path d="M9 18h8a3 3 0 1 0 0-6H7a3 3 0 1 1 0-6h8"/></svg>Ny rute</button>
+ <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>Indstillinger</button>
+</nav>
 <script>
 'use strict';
 // Bevar rulning og almindelige tryk, men undgå zoom på berøringsskærme.
@@ -118,12 +148,12 @@ const stamp=()=>clock.format(new Date()).replaceAll('.',':');
 const txt=n=>n?.textContent.replace(/\s+/g,' ').trim()||'';
 const hm=s=>s.match(/\b\d{1,2}:\d{2}\b/)?.[0];
 function diff(a,b){const minutes=s=>Number(s.split(':')[0])*60+Number(s.split(':')[1]);return (minutes(a)-minutes(b)+2160)%1440-720}
-function parse(html){
+function parse(html,historyMode){
  const doc=new DOMParser().parseFromString(html,'text/html');
  const title=txt(doc.querySelector('#sqResultsTitle'));
- if(!/Slagelse/i.test(title))throw Error('station');
+ if(!title)throw Error(/ingen afgange|ingen forbindelser|ingen rejser/i.test(txt(doc.body))?'empty':'station');
  const start=hm(title);
- if(start&&Math.abs(diff(start,stamp()))>4)throw Error('stale');
+ if(!historyMode&&start&&Math.abs(diff(start,stamp()))>4)throw Error('stale');
  const rows=[...doc.querySelectorAll('td.sqFirst')].map(cell=>{
  const tr=cell.closest('tr'),plan=hm(txt(cell)),info=txt(tr.cells[1]),eta=hm(info);
  const train=txt(tr.querySelector('.sqProd')),track=txt(tr.querySelector('.nowrap')).match(/spor\s*([0-9]+[a-z]?)/i)?.[1];
@@ -131,7 +161,7 @@ function parse(html){
  const cancelled=/aflyst|udgår|cancelled/i.test(info+' '+txt(tr.cells[4])+' '+train);
  return {plan,eta,train,track,cancelled,info};
  });
- if(!rows.length)throw Error('empty');
+ if(!rows.length && !historyMode)throw Error('empty');
  return rows;
 }
 function add(parent,tag,value,cls=''){let n=document.createElement(tag);n.textContent=value;n.className=cls;parent.append(n);return n}
@@ -140,7 +170,8 @@ function render(rows){
  for(const r of rows){
  const article=add(board,'article',''),a=add(article,'div',''),b=add(article,'div','');
  const delta=r.eta?diff(r.eta,r.plan):0;
- add(a,'strong',r.cancelled?r.plan:r.eta||r.plan);add(a,'small',delta&&!r.cancelled?'Plan '+r.plan:'Afgang');
+ add(a,'strong',hours||r.cancelled?r.plan:r.eta||r.plan);
+ add(a,'small',hours?(delta&&!r.cancelled?'Forv. '+r.eta:'Planlagt'):(delta&&!r.cancelled?'Plan '+r.plan:'Afgang'));
  add(b,'b',r.train);add(b,'small','Spor '+(r.track||'–'));
  if(r.cancelled)add(article,'mark','Aflyst','cancel');
  else if(delta)add(article,'mark',(delta>0?'+':'')+delta+' min','late');
@@ -148,29 +179,173 @@ function render(rows){
  else add(article,'mark',r.info||'Planlagt',r.info?'late':'');
  }
 }
-let next=0,last='',busy=false;
-async function update(){
- if(busy)return;
- busy=true;button.disabled=true;next=Date.now()+60000;
- el('count').textContent='Henter fra Rejseplanen…';
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),16000);
- try{
- const res=await fetch(el('source').href,{cache:'no-store',credentials:'omit',signal:controller.signal});
+const fixed=[{name:'Slagelse St.',id:'8600605'},{name:'Odense St.',id:'8600512'}];
+const load=key=>{try{return JSON.parse(localStorage.getItem('tog.'+key))}catch{return null}};
+function save(key,value){try{localStorage.setItem('tog.'+key,JSON.stringify(value))}catch{}}
+let pair=load('pair');
+if(!Array.isArray(pair)||pair.length!==2||!pair.every(s=>typeof s?.name==='string'&&/^86\d{5}$/.test(s.id)))pair=null;
+let page='fixed',hours=0,next=0,last='',request=null;
+const active=()=>page==='fixed'?fixed:page==='custom'?pair:null;
+const label=s=>s.name.replace(/ St\.$/,'');
+const system=matchMedia('(prefers-color-scheme: dark)');
+function theme(mode){
+ if(!['light','dark','auto'].includes(mode))mode='light';
+ document.documentElement.dataset.mode=mode==='auto'?(system.matches?'dark':'light'):mode;
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ el('choice').textContent=mode==='auto'?'Følger telefonens valg af lyst eller mørkt tema.':mode==='dark'?'Mørkt tema er valgt.':'Lyst tema er valgt.';
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{save('theme',b.dataset.mode);theme(b.dataset.mode)});
+system.addEventListener('change',()=>theme(load('theme')));
+theme(load('theme'));
+
+async function getText(url,signal){
+ const res=await fetch(url,{cache:'no-store',credentials:'omit',signal});
  if(!res.ok)throw Error('http');
- const data=new TextDecoder(/utf-8/i.test(res.headers.get('content-type'))?'utf-8':'windows-1252').decode(await res.arrayBuffer());
- render(parse(data));last=stamp();notice.textContent='Opdateret kl. '+last;notice.className='ok';board.className='';el('warning').textContent='';
+ return new TextDecoder(/utf-8/i.test(res.headers.get('content-type'))?'utf-8':'windows-1252').decode(await res.arrayBuffer());
+}
+const names=['from','to'],selected=pair?[...pair]:[null,null],jobs=[{},{}];
+const clean=s=>s.toLowerCase().trim().replace(/\s+/g,' ').replace(/ (st\.?|station)$/,'');
+function cancelSearch(i){
+ const job=jobs[i];clearTimeout(job.timer);job.controller?.abort();
+ jobs[i]={}; el(names[i]+'List').replaceChildren();
+}
+function choose(i,station){
+ cancelSearch(i);selected[i]=station;el(names[i]).value=station?.name||'';
+}
+async function stations(query,signal){
+ const q=query.trim().toLowerCase().replace(/[^a-z0-9æøåéüöä .-]/g,'').trim();
+ if(q.length<2)return [];
+ const encode=s=>Array.from(s,c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join('');
+ const text=await getText('https://www.rejseplan.dk/bin/ajax-getstop.exe/mn?getstop=1&REQ0JourneyStopsS0A=1&S='+encode(q)+'%3F',signal);
+ const raw=JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1));
+ return raw.suggestions.filter(x=>/^0*86\d{5}$/.test(x.extId)&&(Number(x.prodClass)&31))
+ .map(x=>({name:x.value,id:String(Number(x.extId))})).slice(0,7);
+}
+function suggest(i){
+ cancelSearch(i);selected[i]=null;
+ const input=el(names[i]),list=el(names[i]+'List'),query=input.value.trim(),job=jobs[i];
+ if(query.length<2)return;
+ job.timer=setTimeout(async()=>{
+  job.controller=new AbortController();
+  const timeout=setTimeout(()=>job.controller.abort(),10000);
+  list.textContent='Søger…';
+  try{
+   const matches=await stations(query,job.controller.signal);
+   if(job!==jobs[i])return;
+   list.replaceChildren();job.matches=matches;
+   if(!matches.length)list.textContent='Ingen togstation fundet. Prøv hele navnet.';
+   for(const station of matches){
+    const option=add(list,'button',station.name);option.type='button';
+    option.onclick=()=>{choose(i,station);if(!i&&!el('to').value)el('to').focus()};
+   }
+  }catch{if(job===jobs[i])list.textContent='Kunne ikke hente stationer. Prøv igen.'}
+  finally{clearTimeout(timeout)}
+ },330);
+}
+names.forEach((name,i)=>{choose(i,selected[i]);el(name).oninput=()=>suggest(i)});
+el('swap').onclick=()=>{
+ const values=names.map(n=>el(n).value),previous=[...selected];
+ names.forEach((n,i)=>{choose(i,previous[1-i]);if(!selected[i]){el(n).value=values[1-i];suggest(i)}});
+};
+let submission=0;
+el('search').onsubmit=async e=>{
+ e.preventDefault();
+ const key=++submission,values=names.map(n=>el(n).value.trim()),msg=el('message');
+ if(values.some(v=>v.length<2)){msg.textContent='Skriv både afgangs- og ankomststation.';return}
+ msg.textContent='Finder stationer…';
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const result=await Promise.all(values.map(async(q,i)=>{
+   if(selected[i]&&selected[i].name===q)return selected[i];
+   const options=jobs[i].matches||await stations(q,controller.signal);
+   return options.find(x=>clean(x.name)===clean(q))||options.find(x=>clean(x.name)===clean(q)+' h');
+  }));
+  if(key!==submission||page!=='custom')return;
+  if(values.some((v,i)=>v!==el(names[i]).value.trim())){msg.textContent='Tryk på Vis afgange for at søge igen.';return}
+  if(result.some(x=>!x)){msg.textContent='Vælg en station fra listen under hvert felt.';return}
+  if(result[0].id===result[1].id){msg.textContent='Vælg to forskellige stationer.';return}
+  pair=result;save('pair',pair);pair.forEach((x,i)=>choose(i,x));show('custom');
+ }catch{if(key===submission)msg.textContent='Stationssøgningen mislykkedes. Prøv igen.'}
+ finally{clearTimeout(timeout)}
+};
+function show(target){
+ ++submission;page=target;hours=0;
+ document.querySelectorAll('[data-page]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.page===page)));
+ el('settings').hidden=page!=='settings';el('search').hidden=page!=='custom';
+ el('heading').textContent=page==='settings'?'Indstillinger':page==='custom'?'Ny rute':'Slagelse ';
+ if(page==='fixed'){add(el('heading'),'span','→');el('heading').append(' Odense')}
+ if(page==='custom')el('message').textContent=pair?'Din seneste rute er gemt på enheden.':'Vælg to stationer for at se direkte tog.';
+ el('period').hidden=page!=='fixed';el('travel').hidden=!active();
+ reset();window.scrollTo(0,0);
+}
+function reset(){
+ request?.abort();request=null;last='';board.replaceChildren();board.className='';
+ el('warning').textContent='';notice.className='';notice.textContent='Henter afgange…';
+ el('range').hidden=!hours;el('upcoming').setAttribute('aria-pressed',String(!hours));
+ el('earlier').setAttribute('aria-pressed',String(!!hours));
+ el('older').disabled=hours>=24;el('newer').disabled=hours===3;
+ const route=active();if(!route)return;
+ const title=route.map(label).join(' → ');
+ el('boardTitle').textContent=page==='custom'?title:hours?'Tidligere afgange':'Direkte afgange';
+ el('help').textContent=hours?'Viser planlagte afgange i intervallet. Eventuelle forsinkelser er prognoser. De faktiske afgangstider kan afvige.':'Direkte tog fra '+label(route[0])+'. “Planlagt” betyder, at der ikke er vist en ny tid. Tjek altid spor og ændringer på stationen.';
+ const stop=s=>'A=1@O='+s.name+'@U=86@L='+s.id+'@';
+ const link=new URL('https://www.rejseplan.dk/web/explore/tp/overview');
+ link.searchParams.set('start',stop(route[0]));link.searchParams.set('dest',stop(route[1]));
+ el('source').href=link.href;
+ update();
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.onclick=()=>show(b.dataset.page));
+for(const [id,n] of [['upcoming',0],['earlier',3],['older',3],['newer',-3]]){
+ el(id).onclick=()=>{hours=(id==='older'||id==='newer')?hours+n:n;reset()};
+}
+const localDate=format({year:'2-digit',month:'2-digit',day:'2-digit'});
+function windowAt(offset){
+ const d=new Date(Date.now()-offset*3600000);
+ return {date:localDate.format(d),time:clock.format(d).replaceAll('.',':').slice(0,5)};
+}
+async function update(){
+ const route=active();if(request||!route)return;
+ const controller=new AbortController();request=controller;
+ const timer=setTimeout(()=>controller.abort(),16000);
+ button.disabled=true;next=Date.now()+60000;el('count').textContent='Henter fra Rejseplanen…';
+ try{
+  const url=new URL('https://www.rejseplan.dk/bin/stboard.exe/mn');
+  const params={L:'vs_rp4',input:route[0].id,dirInput:route[1].id,boardType:'dep',start:'yes',productsFilter:'1111100000000000',maxJourneys:hours?24:6};
+  let start,end;
+  if(hours){
+   start=windowAt(hours);end=windowAt(hours-3);
+   params.date=start.date;params.time=start.time;
+   el('windowLabel').textContent=start.date.slice(0,5)+' · '+start.time+' – '+(start.date!==end.date?end.date.slice(0,5)+' · ':'')+end.time;
+  }else params.selectDate='today';
+  url.search=new URLSearchParams(params);
+  const html=await getText(url,controller.signal);
+  if(controller!==request)return;
+  let rows=parse(html,!!hours);
+  if(hours){
+   const span=diff(end.time,start.time);
+   rows=rows.filter(r=>diff(r.plan,start.time)>=0&&diff(r.plan,start.time)<span).reverse();
+  }
+  render(rows);
+  if(!rows.length)add(board,'p','Ingen tidligere afgange fundet i dette tidsrum.');
+  last=stamp();notice.textContent='Opdateret kl. '+last;notice.className='ok';board.className='';el('warning').textContent='';
  }catch(e){
- notice.textContent=last?'Ældre data fra '+last:'Ingen aktuelle tider';notice.className='';board.className='old';
- el('warning').textContent=(e.message==='empty'?'Ingen afgange fundet. ':'Kunne ikke hente friske tider. ')+(last?'Tavlen viser gamle tider. ':'')+'Tjek Rejseplanen nedenfor.';
- }finally{clearTimeout(timer);busy=false;button.disabled=false;tick()}
+  if(controller!==request)return;
+  notice.textContent=last?'Ældre data fra '+last:'Ingen aktuelle tider';notice.className='';board.className='old';
+  el('warning').textContent=(e.message==='empty'?'Ingen direkte tog fundet. ':'Kunne ikke hente friske tider. ')+(last?'Tavlen viser gamle tider. ':'')+'Tjek Rejseplanen nedenfor.';
+ }finally{
+  clearTimeout(timer);
+  if(controller===request){request=null;button.disabled=false;tick()}
+ }
 }
 function tick(){
  el('clock').textContent=stamp();el('date').textContent=day.format(new Date());
- if(busy)return;
+ if(request||!active())return;
  if(Date.now()>=next&&!document.hidden){update();return}
  el('count').textContent='Næste opslag om '+Math.max(0,Math.ceil((next-Date.now())/1000))+' sek.';
 }
-button.onclick=()=>{checkVersion();update()};document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
+button.onclick=()=>{checkVersion();update()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)update()});
 window.addEventListener('online',update);window.addEventListener('pageshow',e=>{if(e.persisted)update()});
-tick();setInterval(tick,1000);
+show('fixed');tick();setInterval(tick,1000);
+
 </script></html>

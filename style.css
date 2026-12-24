@@ -234,3 +234,163 @@ footer {
   #date { font-size: 12px; }
   time { letter-spacing: 0; }
 }
+
+/* Fælles farver og navigation */
+:root {
+  --surface: #fff;
+  --text: #10263e;
+  --border: #dfe7ef;
+  --muted: #516579;
+  --soft: #edf2f6;
+  --active: #103952;
+  --highlight: #ddf6ee;
+  --accent: #066551;
+}
+[hidden] { display:none !important; }
+body { color:var(--text); }
+header { color:white; }
+main { padding-bottom:calc(98px + env(safe-area-inset-bottom)); }
+button { cursor:pointer; touch-action:pan-x pan-y; }
+button:disabled { opacity:.5; cursor:default; }
+button:focus-visible, input:focus { outline:3px solid #2bad92; outline-offset:2px; }
+aside, article, .panel, #tabs, .switch {
+  background:var(--surface);
+  border-color:var(--border);
+}
+#count, p, small, #range { color:var(--muted); }
+#tabs {
+  position:fixed;
+  z-index:5;
+  inset:auto 0 0;
+  justify-content:center;
+  padding:7px 8px calc(7px + env(safe-area-inset-bottom));
+  border-top:1px solid var(--border);
+  box-shadow:0 -4px 22px #10263e0b;
+}
+#tabs button {
+  flex:1;
+  max-width:210px;
+  height:56px;
+  padding:0 2px;
+  font-size:12px;
+  background:transparent;
+  color:var(--muted);
+}
+#tabs svg {
+  display:block;
+  margin:0 auto 4px;
+  width:22px;
+  height:22px;
+  stroke:currentColor;
+  stroke-width:1.8;
+  stroke-linejoin:round;
+  stroke-linecap:round;
+  fill:none;
+}
+#tabs button[aria-pressed=true] {
+  background:var(--highlight);
+  color:var(--accent);
+}
+.switch {
+  display:flex;
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:4px;
+  margin:13px 0;
+}
+.switch button {
+  flex:1;
+  background:none;
+  color:var(--muted);
+  padding:0 3px;
+  font-size:13px;
+  border-radius:10px;
+}
+.switch [aria-pressed=true], #submit, #refresh {
+  background:var(--active);
+  color:white;
+}
+#range {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:14px;
+}
+#range button, #swap {
+  font-size:23px;
+  width:44px;
+  background:var(--surface);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+
+/* Stationsvalg og indstillinger */
+.panel {
+  border-radius:16px;
+  padding:18px;
+  border:1px solid var(--border);
+  margin-bottom:15px;
+}
+.panel h2:first-child { margin-top:0; }
+.panel p:last-child { margin-bottom:0; }
+.fields {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 44px;
+  gap:12px;
+  align-items:center;
+}
+label { display:block; font-size:13px; font-weight:650; margin-bottom:6px; }
+label[for=to] { margin-top:14px; }
+input {
+  font:inherit;
+  font-size:16px;
+  width:100%;
+  border-radius:11px;
+  padding:13px 11px;
+  background:var(--soft);
+  color:var(--text);
+  border:1px solid var(--border);
+}
+input::placeholder { color:var(--muted); }
+.suggest:not(:empty) { font-size:14px; margin-top:6px; color:var(--muted); }
+.suggest button {
+  display:block;
+  text-align:left;
+  height:auto;
+  min-height:44px;
+  width:100%;
+  padding:9px;
+  background:var(--highlight);
+  color:var(--accent);
+  margin-bottom:4px;
+}
+#submit { width:100%; }
+#help, #boardTitle, mark { overflow-wrap:anywhere; }
+mark { max-width:36%; }
+#range:not([hidden]) ~ #board article:first-child { box-shadow:none; border-color:var(--border); }
+@media(max-width:350px) {
+  .panel { padding:13px; }
+  #tabs button, .switch button { font-size:12px; }
+}
+
+/* Mørkt tema */
+:root[data-mode=dark] {
+  color-scheme:dark;
+  --surface:#18283a;
+  --text:#edf5fc;
+  --border:#304358;
+  --muted:#b3c4d6;
+  --soft:#101e2d;
+  --active:#215c77;
+  --highlight:#163e3c;
+  --accent:#97f4ca;
+}
+[data-mode=dark] body { background:#0b1521; }
+[data-mode=dark] a { color:var(--accent); }
+[data-mode=dark] footer { border-color:var(--border); }
+[data-mode=dark] mark { background:#293f55; color:#d5e5f4; }
+[data-mode=dark] .late, [data-mode=dark] #warning { background:#49341f; color:#ffcb8b; }
+[data-mode=dark] .cancel { background:#492632; color:#ffb6c0; }
+[data-mode=dark] .live { background:var(--highlight); color:var(--accent); }
+[data-mode=dark] #notice.ok::before { background:#69dab5; }
+#windowLabel { text-align:center; font-size:clamp(12px,3.55vw,15px); }
