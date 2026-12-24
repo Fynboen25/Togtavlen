@@ -206,3 +206,31 @@ footer {
   }
 
 }
+
+/* Oprindeligt layout med dato ved uret */
+.bridge, #refresh svg {
+  display: none;
+}
+
+#refresh::before {
+  content: "↻ ";
+}
+
+.when {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#date {
+  font-size: 13px;
+  font-weight: 400;
+}
+
+@media (max-width: 370px) {
+  nav { font-size: 13px; }
+  .brand img { width: 27px; }
+  .when { gap: 6px; }
+  #date { font-size: 12px; }
+  time { letter-spacing: 0; }
+}
